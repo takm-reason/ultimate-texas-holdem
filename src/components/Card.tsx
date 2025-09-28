@@ -33,7 +33,7 @@ export default function Card({ suit = 'hearts', value = 'A', isBack = false, cla
     return (
         <div className={`w-16 h-24 max-[400px]:w-12 max-[400px]:h-18 bg-white rounded-lg border-2 border-gray-300 shadow-md flex flex-col items-center justify-center p-1 max-[400px]:p-0.5 ${className}`}>
             <div className="flex flex-col items-center">
-                <div className={`text-xl max-[400px]:text-base font-bold ${suitColors[suit]} mb-1 max-[400px]:mb-0.5`}>
+                <div className={`text-3xl max-[400px]:text-xl font-bold ${suitColors[suit]} mb-1 max-[400px]:mb-0.5`}>
                     {value}
                 </div>
                 <div className={`text-3xl max-[400px]:text-xl ${suitColors[suit]}`}>

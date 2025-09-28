@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useCallback, useMemo } from 'react';
 import Card from '../components/Card';
 import Chips from '../components/Chips';
 
@@ -8,6 +9,70 @@ type GamePhase = 'bet' | 'preflop' | 'flop' | 'turn' | 'river' | 'showdown';
 
 export default function Home() {
   const [gamePhase, setGamePhase] = useState<GamePhase>('bet');
+  // カード型定義
+  type CardType = {
+    suit: 'hearts' | 'spades' | 'diamonds' | 'clubs';
+    value: string;
+    revealed: boolean;
+  };
+  const suits = useMemo(() => ['hearts', 'spades', 'diamonds', 'clubs'] as const, []);
+  const values = useMemo(() => ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], []);
+  const getRandomCard = useCallback((exclude: { suit: string, value: string }[] = []): { suit: CardType['suit'], value: string } => {
+    let card: { suit: CardType['suit'], value: string };
+    do {
+      card = {
+        suit: suits[Math.floor(Math.random() * suits.length)],
+        value: values[Math.floor(Math.random() * values.length)]
+      };
+    } while (exclude.some(e => e.suit === card.suit && e.value === card.value));
+    return card;
+  }, [suits, values]);
+
+  const getRandomHand = useCallback((count: number, exclude: { suit: string, value: string }[] = []): { suit: CardType['suit'], value: string }[] => {
+    const hand: { suit: CardType['suit'], value: string }[] = [];
+    for (let i = 0; i < count; i++) {
+      const card = getRandomCard([...exclude, ...hand]);
+      hand.push(card);
+    }
+    return hand;
+  }, [getRandomCard]);
+
+  // useStateで各ハンド・コミュニティカードを管理
+  const [playerHand, setPlayerHand] = useState<CardType[]>([]);
+  const [dealerHand, setDealerHand] = useState<CardType[]>([]);
+  const [communityCards, setCommunityCards] = useState<CardType[]>([]);
+  // 初回レンダリング時にランダムカード生成
+  useEffect(() => {
+    if (playerHand.length === 0 && dealerHand.length === 0 && communityCards.length === 0) {
+      const newPlayerHand = getRandomHand(2);
+      const newDealerHand = getRandomHand(2, newPlayerHand);
+      const newCommunityCards = getRandomHand(5, [...newPlayerHand, ...newDealerHand]);
+      setPlayerHand([
+        { suit: newPlayerHand[0].suit, value: newPlayerHand[0].value, revealed: false },
+        { suit: newPlayerHand[1].suit, value: newPlayerHand[1].value, revealed: false }
+      ]);
+      setDealerHand([
+        { suit: newDealerHand[0].suit, value: newDealerHand[0].value, revealed: false },
+        { suit: newDealerHand[1].suit, value: newDealerHand[1].value, revealed: false }
+      ]);
+      setCommunityCards(newCommunityCards.map((card: { suit: CardType['suit'], value: string }) => ({ suit: card.suit, value: card.value, revealed: false })));
+    }
+  }, [getRandomHand, playerHand.length, dealerHand.length, communityCards.length]);
+
+  // フェーズごとにカード公開状態を更新
+  useEffect(() => {
+    // プレイヤーハンド
+    setPlayerHand(prev => prev.map(card => ({ ...card, revealed: gamePhase !== 'bet' })));
+    // ディーラーハンド
+    setDealerHand(prev => prev.map(card => ({ ...card, revealed: gamePhase === 'showdown' })));
+    // コミュニティカード
+    setCommunityCards(prev => prev.map((card, idx) => {
+      if (gamePhase === 'bet' || gamePhase === 'preflop') return { ...card, revealed: false };
+      if (gamePhase === 'flop' && idx < 3) return { ...card, revealed: true };
+      if ((gamePhase === 'turn' || gamePhase === 'river' || gamePhase === 'showdown') && idx < 5) return { ...card, revealed: true };
+      return { ...card, revealed: false };
+    }));
+  }, [gamePhase]);
 
   const nextPhase = () => {
     const phases: GamePhase[] = ['bet', 'preflop', 'flop', 'turn', 'river', 'showdown'];
@@ -18,6 +83,19 @@ export default function Home() {
   };
 
   const resetGame = () => {
+    // 新しいランダムカードを生成
+    const newPlayerHand = getRandomHand(2);
+    const newDealerHand = getRandomHand(2, newPlayerHand);
+    const newCommunityCards = getRandomHand(5, [...newPlayerHand, ...newDealerHand]);
+    setPlayerHand([
+      { suit: newPlayerHand[0].suit, value: newPlayerHand[0].value, revealed: false },
+      { suit: newPlayerHand[1].suit, value: newPlayerHand[1].value, revealed: false }
+    ]);
+    setDealerHand([
+      { suit: newDealerHand[0].suit, value: newDealerHand[0].value, revealed: false },
+      { suit: newDealerHand[1].suit, value: newDealerHand[1].value, revealed: false }
+    ]);
+    setCommunityCards(newCommunityCards.map((card: { suit: CardType['suit'], value: string }) => ({ suit: card.suit, value: card.value, revealed: false })));
     setGamePhase('bet');
   };
 
@@ -134,25 +212,6 @@ export default function Home() {
     }
   };
 
-  // サンプルデータ
-  const dealerHand = [
-    { suit: 'hearts' as const, value: 'A', revealed: gamePhase === 'showdown' },
-    { suit: 'spades' as const, value: 'K', revealed: gamePhase === 'showdown' }
-  ];
-
-  const communityCards = [
-    { suit: 'diamonds' as const, value: '10', revealed: gamePhase !== 'bet' && gamePhase !== 'preflop' },
-    { suit: 'clubs' as const, value: 'J', revealed: gamePhase !== 'bet' && gamePhase !== 'preflop' },
-    { suit: 'hearts' as const, value: 'Q', revealed: gamePhase !== 'bet' && gamePhase !== 'preflop' },
-    { suit: 'spades' as const, value: 'A', revealed: gamePhase === 'turn' || gamePhase === 'river' || gamePhase === 'showdown' },
-    { suit: 'diamonds' as const, value: 'K', revealed: gamePhase === 'turn' || gamePhase === 'river' || gamePhase === 'showdown' }
-  ];
-
-  const playerHand = [
-    { suit: 'hearts' as const, value: '9', revealed: true },
-    { suit: 'clubs' as const, value: '9', revealed: true }
-  ];
-
   // フェーズラベルとref配列
   const phaseLabels = ['ベット', 'プリフロップ', 'フロップ', 'ターン&リバー', 'ショーダウン'];
   const phaseRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -264,9 +323,9 @@ export default function Home() {
                   {playerHand.map((card, index) => (
                     <Card
                       key={index}
-                      suit={card.suit}
-                      value={card.value}
-                      isBack={false}
+                      suit={card.revealed ? card.suit : undefined}
+                      value={card.revealed ? card.value : undefined}
+                      isBack={!card.revealed}
                     />
                   ))}
                 </div>
