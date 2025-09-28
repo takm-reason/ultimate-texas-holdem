@@ -47,92 +47,90 @@ export default function Home() {
     setGamePhase('showdown');
   };
 
-  // フェーズに応じたボタンを取得する関数
+  // フェーズに応じたボタン配列を取得する関数
   const getPhaseButtons = () => {
     switch (gamePhase) {
       case 'bet':
-        return (
+        return [null, null,
           <button
+            key="bet"
             onClick={handleBet}
-            className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
           >
             ベット
           </button>
-        );
-
+        ];
       case 'preflop':
-        return (
-          <>
-            <button
-              onClick={handleCheck}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
-            >
-              チェック
-            </button>
-            <button
-              onClick={() => handlePlay('4x')}
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
-            >
-              4xプレイ
-            </button>
-            <button
-              onClick={() => handlePlay('3x')}
-              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
-            >
-              3xプレイ
-            </button>
-          </>
-        );
-
+        return [
+          <button
+            key="3x"
+            onClick={() => handlePlay('3x')}
+            className="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
+          >
+            3xプレイ
+          </button>,
+          <button
+            key="4x"
+            onClick={() => handlePlay('4x')}
+            className="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
+          >
+            4xプレイ
+          </button>,
+          <button
+            key="check"
+            onClick={handleCheck}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
+          >
+            チェック
+          </button>
+        ];
       case 'flop':
-        return (
-          <>
-            <button
-              onClick={handleCheck}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
-            >
-              チェック
-            </button>
-            <button
-              onClick={() => handlePlay('2x')}
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
-            >
-              2xプレイ
-            </button>
-          </>
-        );
-
+        return [null,
+          <button
+            key="2x"
+            onClick={() => handlePlay('2x')}
+            className="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
+          >
+            2xプレイ
+          </button>,
+          <button
+            key="check"
+            onClick={handleCheck}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
+          >
+            チェック
+          </button>
+        ];
       case 'turn':
       case 'river':
-        return (
-          <>
-            <button
-              onClick={handleFold}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
-            >
-              フォールド
-            </button>
-            <button
-              onClick={() => handlePlay('1x')}
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
-            >
-              1xプレイ
-            </button>
-          </>
-        );
-
-      case 'showdown':
-        return (
+        return [null,
           <button
+            key="1x"
+            onClick={() => handlePlay('1x')}
+            className="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
+          >
+            1xプレイ
+          </button>,
+          <button
+            key="fold"
+            onClick={handleFold}
+            className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
+          >
+            フォールド
+          </button>
+        ];
+      case 'showdown':
+        return [null, null,
+          <button
+            key="next"
             onClick={resetGame}
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
+            className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg font-semibold transition-colors text-base w-full min-w-[120px] max-[400px]:min-w-[100px] max-[400px]:text-sm max-[400px]:px-3 max-[400px]:py-2"
           >
             次のゲーム
           </button>
-        );
-
+        ];
       default:
-        return null;
+        return [null, null, null];
     }
   };
 
@@ -279,8 +277,29 @@ export default function Home() {
 
         {/* ゲームコントロール */}
         <div className="text-center mt-6">
-          <div className="flex justify-center gap-4">
-            {getPhaseButtons()}
+          <div className="grid grid-cols-3 gap-3 w-fit mx-auto">
+            {(() => {
+              const btns = getPhaseButtons();
+              // 3つ分のセルを用意
+              const cells: Array<React.ReactNode> = [null, null, null];
+              // ボタン数で配置を決定
+              const actualBtns = btns.filter(Boolean);
+              if (actualBtns.length === 1) {
+                cells[2] = actualBtns[0]; // 右端
+              } else if (actualBtns.length === 2) {
+                cells[1] = actualBtns[0]; // 中央
+                cells[2] = actualBtns[1]; // 右端
+              } else if (actualBtns.length === 3) {
+                cells[0] = actualBtns[0]; // 左
+                cells[1] = actualBtns[1]; // 中央
+                cells[2] = actualBtns[2]; // 右
+              }
+              return cells.map((btn, idx) => (
+                <div key={idx} className="flex justify-center w-full min-w-[96px]">
+                  {btn}
+                </div>
+              ));
+            })()}
           </div>
         </div>
       </div>
