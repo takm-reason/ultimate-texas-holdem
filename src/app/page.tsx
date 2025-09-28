@@ -88,32 +88,32 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-green-800 p-4">
-      <div className="max-w-4xl mx-auto">
+    <main className="flex flex-col min-h-screen items-center justify-center bg-green-800 p-2">
+      <div className="max-w-4xl w-full mx-auto">
         {/* ヘッダー */}
-        <div className="text-center mb-4">
+        <div className="text-center mb-2">
           <h1 className="text-3xl font-bold text-white mb-2">
             Ultimate Texas Hold&apos;em
           </h1>
         </div>
 
         {/* フェーズ表示 */}
-        <div className="flex justify-center mb-4 md:mb-6">
+        <div className="flex justify-center mb-2 md:mb-4">
           <PhaseBar gamePhase={gamePhase} />
         </div>
 
         {/* ゲームエリア */}
-        <div className="bg-green-700 rounded-xl p-6 shadow-2xl flex justify-center">
-          <div className="space-y-8">
+        <div className="bg-green-700 rounded-xl p-4 max-[400px]:p-1 shadow-2xl flex justify-center">
+          <div className="space-y-6 max-[400px]:space-y-2">
             {/* ディーラーハンドとチップ */}
-            <div className="flex justify-center items-center mb-2">
+            <div className="flex justify-center items-center mb-1">
               {/* 持ってるチップエリア */}
               <div className="flex flex-col items-end mr-6">
                 <Chips amount={chips} />
               </div>
               {/* ディーラーハンドエリア */}
               <div className="w-fit">
-                <h2 className="text-base font-semibold text-white mb-4">ディーラーハンド</h2>
+                <h2 className="text-base font-semibold text-white mb-2">ディーラーハンド</h2>
                 <div className="flex justify-center gap-3">
                   {dealerHand.map((card, index) => (
                     <Card
@@ -129,7 +129,7 @@ export default function Home() {
             {/* コミュニティカード */}
             <div className="text-center flex justify-center">
               <div className="w-fit">
-                <h2 className="text-base font-semibold text-white mb-4">コミュニティカード</h2>
+                <h2 className="text-base font-semibold text-white mb-2">コミュニティカード</h2>
                 <div className="flex justify-center gap-2">
                   {communityCards.map((card, index) => (
                     <Card
@@ -185,7 +185,7 @@ export default function Home() {
               </div>
               {/* あなたのハンド */}
               <div className="w-fit">
-                <h2 className="text-base font-semibold text-white mb-4">あなたのハンド</h2>
+                <h2 className="text-base font-semibold text-white mb-2">あなたのハンド</h2>
                 <div className="flex justify-center gap-3">
                   {playerHand.map((card, index) => (
                     <Card
@@ -202,7 +202,7 @@ export default function Home() {
         </div>
 
         {/* ゲームコントロール */}
-        <div className="text-center mt-6">
+        <div className="text-center mt-4">
           <GameControls
             gamePhase={gamePhase}
             handleBet={handleBet}
