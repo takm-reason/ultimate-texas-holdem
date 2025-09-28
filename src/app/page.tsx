@@ -8,7 +8,9 @@ import Card from '../components/Card';
 import Chips from '../components/Chips';
 import PhaseBar from '../components/PhaseBar';
 import GameControls from '../components/GameControls';
+
 import { useGamePhase } from '../hooks/useGamePhase';
+import { getHandName, getBestHandName } from '../utils/handName';
 
 export default function Home() {
   // チップ状態管理
@@ -126,7 +128,20 @@ export default function Home() {
                 </div>
                 {/* ディーラー役表示エリア */}
                 <div className="my-2 text-center">
-                  <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">役名をここに表示</span>
+                  {(() => {
+                    const revealedDealerCards = dealerHand.filter(card => card.revealed);
+                    const revealedCommunityCards = communityCards.filter(card => card.revealed);
+                    const allRevealedDealerCards = [...revealedDealerCards, ...revealedCommunityCards];
+                    let handName = '';
+                    if (allRevealedDealerCards.length < 5) {
+                      handName = '役名をここに表示';
+                    } else {
+                      handName = getBestHandName(allRevealedDealerCards) || '役名をここに表示';
+                    }
+                    return (
+                      <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">{handName}</span>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -191,7 +206,20 @@ export default function Home() {
               <div className="w-fit">
                 {/* 自分の役表示エリア */}
                 <div className="my-2 text-center">
-                  <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">役名をここに表示</span>
+                  {(() => {
+                    const revealedPlayerCards = playerHand.filter(card => card.revealed);
+                    const revealedCommunityCards = communityCards.filter(card => card.revealed);
+                    const allRevealedCards = [...revealedPlayerCards, ...revealedCommunityCards];
+                    let handName = '';
+                    if (allRevealedCards.length < 5) {
+                      handName = '役名をここに表示';
+                    } else {
+                      handName = getBestHandName(allRevealedCards) || '役名をここに表示';
+                    }
+                    return (
+                      <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">{handName}</span>
+                    );
+                  })()}
                 </div>
                 <h2 className="text-base font-semibold text-white mb-2 text-center">あなたのハンド</h2>
                 <div className="flex justify-center gap-3">

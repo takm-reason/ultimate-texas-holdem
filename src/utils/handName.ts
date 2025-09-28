@@ -1,0 +1,128 @@
+// 5枚の組み合わせから最強役名を返す
+export function getBestHandName(cards: CardType[]): string {
+    if (cards.length < 5) return '';
+    // 5枚の全組み合わせを生成
+    function getCombinations(arr: CardType[], k: number): CardType[][] {
+        const results: CardType[][] = [];
+        function helper(start: number, combo: CardType[]) {
+            if (combo.length === k) {
+                results.push(combo);
+                return;
+            }
+            for (let i = start; i < arr.length; i++) {
+                helper(i + 1, combo.concat([arr[i]]));
+            }
+        }
+        helper(0, []);
+        return results;
+    }
+    const hands = getCombinations(cards, 5);
+    // 役の強さを数値化
+    const handRank: Record<string, number> = {
+        'ロイヤルフラッシュ': 10,
+        'ストレートフラッシュ': 9,
+        'フォーオブアカインド': 8,
+        'フルハウス': 7,
+        'フラッシュ': 6,
+        'ストレート': 5,
+        'スリーカード': 4,
+        'ツーペア': 3,
+        'ワンペア': 2,
+        'ハイカード': 1,
+        '': 0
+    };
+    let best = '';
+    let bestRank = 0;
+    for (const hand of hands) {
+        const name = getHandName(hand);
+        if (handRank[name] > bestRank) {
+            best = name;
+            bestRank = handRank[name];
+        }
+    }
+    return best || 'ハイカード';
+}
+import { CardType } from '../types/card';
+
+export function getHandName(cards: CardType[]): string {
+    if (cards.length !== 5) return '';
+
+    // 値ごとの枚数をカウント
+    const valueCount: Record<string, number> = {};
+    for (const card of cards) {
+        valueCount[card.value] = (valueCount[card.value] || 0) + 1;
+    }
+    const counts = Object.values(valueCount);
+    const pairs = counts.filter(count => count === 2).length;
+    const three = counts.filter(count => count === 3).length;
+    const four = counts.filter(count => count === 4).length;
+
+    // スートごとの枚数
+    const suitCount: Record<CardType['suit'], number> = { hearts: 0, spades: 0, diamonds: 0, clubs: 0 };
+    for (const card of cards) {
+        suitCount[card.suit]++;
+    }
+    const flushSuit = Object.entries(suitCount).find(([_, count]) => count === 5)?.[0];
+
+    // ストレート判定
+    const order = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const idxs = cards.map(card => order.indexOf(card.value)).sort((a, b) => a - b);
+    let straight = false;
+    for (let i = 0; i <= idxs.length - 5; i++) {
+        if (idxs.slice(i, i + 5).every((v, j, a) => j === 0 || v - a[j - 1] === 1)) {
+            straight = true;
+            break;
+        }
+    }
+    // A2345ストレート対応
+    if (JSON.stringify(idxs) === JSON.stringify([0, 1, 2, 3, 12])) straight = true;
+
+    // ストレートフラッシュ・ロイヤルフラッシュ
+    if (flushSuit) {
+        const flushCards = cards.filter(card => card.suit === flushSuit);
+        const flushIdxs = flushCards.map(card => order.indexOf(card.value)).sort((a, b) => a - b);
+        let flushStraight = false;
+        for (let i = 0; i <= flushIdxs.length - 5; i++) {
+            if (flushIdxs.slice(i, i + 5).every((v, j, a) => j === 0 || v - a[j - 1] === 1)) {
+                flushStraight = true;
+                break;
+            }
+        }
+        // A2345ストレートフラッシュ対応
+        if (JSON.stringify(flushIdxs) === JSON.stringify([0, 1, 2, 3, 12])) flushStraight = true;
+        if (flushStraight) {
+            // ロイヤルフラッシュ
+            if (flushIdxs.join(',') === '8,9,10,11,12') {
+                return 'ロイヤルフラッシュ';
+            }
+            return 'ストレートフラッシュ';
+        }
+        return 'フラッシュ';
+    }
+
+    // フォーオブアカインド
+    if (four === 1) {
+        return 'フォーオブアカインド';
+    }
+    // フルハウス
+    if (three === 1 && pairs === 1) {
+        return 'フルハウス';
+    }
+    // ストレート
+    if (straight) {
+        return 'ストレート';
+    }
+    // スリーカード
+    if (three === 1) {
+        return 'スリーカード';
+    }
+    // ツーペア
+    if (pairs === 2) {
+        return 'ツーペア';
+    }
+    // ワンペア
+    if (pairs === 1) {
+        return 'ワンペア';
+    }
+    return 'ハイカード';
+}
