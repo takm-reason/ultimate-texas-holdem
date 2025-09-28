@@ -1,5 +1,8 @@
 
+
 'use client';
+
+import React from 'react';
 
 import Card from '../components/Card';
 import Chips from '../components/Chips';
@@ -8,6 +11,14 @@ import GameControls from '../components/GameControls';
 import { useGamePhase } from '../hooks/useGamePhase';
 
 export default function Home() {
+  // チップ状態管理
+  const [ante, setAnte] = React.useState(0);
+  const [blind, setBlind] = React.useState(0);
+  const [play, setPlay] = React.useState(0);
+  // 配当状態管理
+  const [antePayout, setAntePayout] = React.useState(0);
+  const [blindPayout, setBlindPayout] = React.useState(0);
+  const [playPayout, setPlayPayout] = React.useState(0);
   const {
     gamePhase,
     setGamePhase,
@@ -18,24 +29,56 @@ export default function Home() {
     resetGame,
   } = useGamePhase();
 
+  // 次のゲームボタン用ラップ関数
+  const handleResetGame = () => {
+    setAnte(0);
+    setBlind(0);
+    setPlay(0);
+    setAntePayout(0);
+    setBlindPayout(0);
+    setPlayPayout(0);
+    resetGame();
+  };
+
   // 各種ハンドラ
   const handleBet = () => {
     setGamePhase('preflop');
+    setAnte(10);
+    setBlind(10);
   };
   const handleCheck = () => {
     nextPhase();
   };
   const handlePlay = (multiplier: string) => {
     console.log(`${multiplier} プレイを選択`);
+    let playValue = 0;
     if (multiplier === '1x') {
+      playValue = 10;
+    } else if (multiplier === '2x') {
+      playValue = 20;
+    } else if (multiplier === '3x') {
+      playValue = 30;
+    } else if (multiplier === '4x') {
+      playValue = 40;
+    }
+    if (['1x', '2x', '3x', '4x'].includes(multiplier)) {
       setGamePhase('showdown');
+      // ショーダウン時に配当を10に
+      setAntePayout(10);
+      setBlindPayout(10);
+      setPlayPayout(10);
     } else {
       nextPhase();
     }
+    setPlay(playValue);
   };
   const handleFold = () => {
     console.log('フォールド');
     setGamePhase('showdown');
+    // ショーダウン時に配当を10に
+    setAntePayout(10);
+    setBlindPayout(10);
+    setPlayPayout(10);
   };
 
   return (
@@ -57,10 +100,12 @@ export default function Home() {
         <div className="bg-green-700 rounded-xl p-6 shadow-2xl flex justify-center">
           <div className="space-y-8">
             {/* ディーラーハンドとチップ */}
-            <div className="relative text-right flex justify-end">
-              <div className="absolute left-0 top-0">
+            <div className="flex justify-center items-center mb-2">
+              {/* 持ってるチップエリア */}
+              <div className="flex flex-col items-end mr-6">
                 <Chips amount={5000} />
               </div>
+              {/* ディーラーハンドエリア */}
               <div className="w-fit">
                 <h2 className="text-base font-semibold text-white mb-4">ディーラーハンド</h2>
                 <div className="flex justify-center gap-3">
@@ -92,7 +137,47 @@ export default function Home() {
               </div>
             </div>
             {/* プレイヤーハンド */}
-            <div className="text-center flex justify-center">
+            <div className="flex justify-center items-center">
+              {/* チップ表示エリア（数字のみ） */}
+              <div className="flex flex-col items-end mr-6">
+                <div className="mb-4 flex flex-col items-end">
+                  <div className="flex flex-col rounded-md px-3 py-2 bg-green-900 shadow items-start w-40 min-w-[160px]">
+                    <div className="flex items-center justify-start w-full">
+                      <span className="text-white font-semibold mr-2">Ante</span>
+                      <span className="text-white text-xl font-bold ml-auto">{ante}</span>
+                    </div>
+                    <div className="flex items-center mt-1 w-full">
+                      <span className="text-yellow-400 font-semibold mr-2">配当</span>
+                      <span className="text-yellow-400 text-lg font-bold ml-auto">{antePayout}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-4 flex flex-col items-end">
+                  <div className="flex flex-col rounded-md px-3 py-2 bg-green-900 shadow items-start w-40 min-w-[160px]">
+                    <div className="flex items-center justify-start w-full">
+                      <span className="text-white font-semibold mr-2">Blind</span>
+                      <span className="text-white text-xl font-bold ml-auto">{blind}</span>
+                    </div>
+                    <div className="flex items-center mt-1 w-full">
+                      <span className="text-yellow-400 font-semibold mr-2">配当</span>
+                      <span className="text-yellow-400 text-lg font-bold ml-auto">{blindPayout}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-col items-end">
+                  <div className="flex flex-col rounded-md px-3 py-2 bg-green-900 shadow items-start w-40 min-w-[160px]">
+                    <div className="flex items-center justify-start w-full">
+                      <span className="text-white font-semibold mr-2">Play</span>
+                      <span className="text-white text-xl font-bold ml-auto">{play}</span>
+                    </div>
+                    <div className="flex items-center mt-1 w-full">
+                      <span className="text-yellow-400 font-semibold mr-2">配当</span>
+                      <span className="text-yellow-400 text-lg font-bold ml-auto">{playPayout}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* あなたのハンド */}
               <div className="w-fit">
                 <h2 className="text-base font-semibold text-white mb-4">あなたのハンド</h2>
                 <div className="flex justify-center gap-3">
@@ -118,7 +203,7 @@ export default function Home() {
             handleCheck={handleCheck}
             handlePlay={handlePlay}
             handleFold={handleFold}
-            resetGame={resetGame}
+            resetGame={handleResetGame}
           />
         </div>
       </div>
