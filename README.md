@@ -1,59 +1,72 @@
-# Next.js Hello World プロジェクト
 
-Next.jsで作成したシンプルなHello Worldアプリケーションです。
+# Ultimate Texas Hold'em (Next.js)
 
-## 機能
+Ultimate Texas Hold'em（アルティメットテキサスホールデム）をNext.jsで再現したWebゲームです。
 
-- ✨ **Next.js 15** - 最新のReactフレームワーク
-- 🔷 **TypeScript** - 型安全な開発環境
-- 🎨 **Tailwind CSS** - モダンなCSSフレームワーク
-- 📏 **ESLint** - コード品質の保証
-- ⚡ **Turbopack** - 高速な開発サーバー
+## 主な機能
 
-## はじめ方
+- ♠️ ディーラー・プレイヤー・コミュニティカードの表示
+- 💰 チップ管理・ベット・配当計算
+- 🔄 ゲームフェーズ進行（ベット、チェック、プレイ、フォールド、ショーダウン）
+- 🃏 役判定・勝敗判定
+- 🎨 Tailwind CSSによるスタイリング
+- ⚡ Turbopackによる高速開発
 
-### 1. 依存関係のインストール
+## デモ画面
 
-```bash
-npm install
-```
+![ゲーム画面サンプル](public/globe.svg)
 
-### 2. 開発サーバーの起動
+## セットアップ
 
-```bash
-npm run dev
-```
+1. 依存関係インストール
+    ```bash
+    npm install
+    ```
+2. 開発サーバー起動
+    ```bash
+    npm run dev
+    ```
+3. ブラウザで [http://localhost:3000](http://localhost:3000) を開く
 
-ブラウザで [http://localhost:3000](http://localhost:3000) を開いて結果を確認してください。
+## 使い方
 
-### 3. ファイル編集
+- ゲーム開始時に「Bet」でアンティ・ブラインドを賭ける
+- 「Check」「Play」「Fold」などでフェーズを進行
+- 勝敗・配当は自動計算されます
+- 「次のゲーム」でリセットして繰り返しプレイ可能
 
-`src/app/page.tsx` を編集することでページを変更できます。ファイルを保存すると自動的にページが更新されます。
+## コマンド一覧
 
-## 利用可能なコマンド
+- `npm run dev` : 開発サーバー起動
+- `npm run build` : 本番ビルド
+- `npm run start` : 本番サーバー起動
+- `npm run lint` : ESLintによるコードチェック
 
-- `npm run dev` - 開発サーバーを起動（Turbopack使用）
-- `npm run build` - プロダクション用にビルド
-- `npm run start` - プロダクションサーバーを起動
-- `npm run lint` - ESLintでコードをチェック
-
-## プロジェクト構造
+## ディレクトリ構成
 
 ```
 src/
   app/
-    page.tsx      # メインページ
-    layout.tsx    # レイアウトコンポーネント
-    globals.css   # グローバルスタイル
+    page.tsx        # メインページ（ゲーム画面）
+    layout.tsx      # 全体レイアウト
+    globals.css     # グローバルスタイル
+  components/
+    Card.tsx        # カード表示
+    Chips.tsx       # チップ表示
+    GameControls.tsx# ゲーム操作ボタン
+    PayoutInfo.tsx  # 配当情報
+    PhaseBar.tsx    # フェーズ表示
+  hooks/
+    useGamePhase.ts # ゲーム進行管理
+    useGameState.ts # チップ・ベット管理
+  types/
+    card.ts         # カード型定義
+  utils/
+    handName.ts     # 役判定ロジック
+    payoutTable.ts  # 配当テーブル
+    poker.ts        # ポーカー判定
 ```
 
-## Next.jsについて学ぶ
+## ライセンス
 
-- [Next.js Documentation](https://nextjs.org/docs) - Next.jsの機能とAPIについて
-- [Learn Next.js](https://nextjs.org/learn) - インタラクティブなNext.jsチュートリアル
-
-## デプロイ
-
-このNext.jsアプリケーションをデプロイする最も簡単な方法は、Next.jsの開発元である [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) を使用することです。
-
-詳細については、[Next.jsデプロイメントドキュメント](https://nextjs.org/docs/app/building-your-application/deploying)をご覧ください。
+MIT
