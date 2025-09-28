@@ -6,25 +6,29 @@ import React from 'react';
 
 import Card from '../components/Card';
 import Chips from '../components/Chips';
+import PayoutInfo from '../components/PayoutInfo';
 import PhaseBar from '../components/PhaseBar';
 import GameControls from '../components/GameControls';
 
 import { useGamePhase } from '../hooks/useGamePhase';
+import { useGameState } from '../hooks/useGameState';
 import { getBestHandName, compareHands } from '../utils/handName';
+import { blindTable } from '../utils/payoutTable';
 
 export default function Home() {
   // 勝敗結果
   const [resultText, setResultText] = React.useState('勝敗');
-  // チップ状態管理
-  const INITIAL_CHIPS = 5000;
-  const [chips, setChips] = React.useState(INITIAL_CHIPS);
-  const [ante, setAnte] = React.useState(0);
-  const [blind, setBlind] = React.useState(0);
-  const [play, setPlay] = React.useState(0);
-  // 配当状態管理
-  const [antePayout, setAntePayout] = React.useState(0);
-  const [blindPayout, setBlindPayout] = React.useState(0);
-  const [playPayout, setPlayPayout] = React.useState(0);
+  // 状態管理フック
+  const {
+    chips, setChips,
+    ante, setAnte,
+    blind, setBlind,
+    play, setPlay,
+    antePayout, setAntePayout,
+    blindPayout, setBlindPayout,
+    playPayout, setPlayPayout,
+    resetBets,
+  } = useGameState(150);
   const {
     gamePhase,
     setGamePhase,
@@ -39,12 +43,7 @@ export default function Home() {
   const handleResetGame = () => {
     // 配当合計を加算
     setChips((prev) => prev + antePayout + blindPayout + playPayout);
-    setAnte(0);
-    setBlind(0);
-    setPlay(0);
-    setAntePayout(0);
-    setBlindPayout(0);
-    setPlayPayout(0);
+    resetBets();
     resetGame();
   };
 
@@ -85,18 +84,6 @@ export default function Home() {
             setAntePayout(ante * 2);
             // Blind配当ロジック
             const handName = getBestHandName(player7);
-            const blindTable: Record<string, number> = {
-              'ロイヤルフラッシュ': 501,
-              'ストレートフラッシュ': 51,
-              'フォーオブアカインド': 11,
-              'フルハウス': 4,
-              'フラッシュ': 3,
-              'ストレート': 2,
-              'スリーカード': 1,
-              'ツーペア': 1,
-              'ワンペア': 1,
-              'ハイカード': 1,
-            };
             setBlindPayout(blind * (blindTable[handName] || 1));
             setPlayPayout(playValue * 2);
           } else {
@@ -202,42 +189,9 @@ export default function Home() {
             <div className="flex justify-center items-center">
               {/* チップ表示エリア（数字のみ） */}
               <div className="flex flex-col items-end mr-6">
-                <div className="mb-4 flex flex-col items-end">
-                  <div className="flex flex-col rounded-md px-3 py-1 bg-green-900 shadow items-start w-40 min-w-[160px]">
-                    <div className="flex items-center justify-start w-full">
-                      <span className="text-white font-semibold mr-2">Ante</span>
-                      <span className="text-white text-lg font-bold ml-auto">{ante}</span>
-                    </div>
-                    <div className="flex items-center mt-1 w-full">
-                      <span className="text-yellow-400 font-semibold mr-2">配当</span>
-                      <span className="text-yellow-400 text-base font-bold ml-auto">{antePayout}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="mb-4 flex flex-col items-end">
-                  <div className="flex flex-col rounded-md px-3 py-1 bg-green-900 shadow items-start w-40 min-w-[160px]">
-                    <div className="flex items-center justify-start w-full">
-                      <span className="text-white font-semibold mr-2">Blind</span>
-                      <span className="text-white text-lg font-bold ml-auto">{blind}</span>
-                    </div>
-                    <div className="flex items-center mt-1 w-full">
-                      <span className="text-yellow-400 font-semibold mr-2">配当</span>
-                      <span className="text-yellow-400 text-base font-bold ml-auto">{blindPayout}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-end">
-                  <div className="flex flex-col rounded-md px-3 py-1 bg-green-900 shadow items-start w-40 min-w-[160px]">
-                    <div className="flex items-center justify-start w-full">
-                      <span className="text-white font-semibold mr-2">Play</span>
-                      <span className="text-white text-lg font-bold ml-auto">{play}</span>
-                    </div>
-                    <div className="flex items-center mt-1 w-full">
-                      <span className="text-yellow-400 font-semibold mr-2">配当</span>
-                      <span className="text-yellow-400 text-base font-bold ml-auto">{playPayout}</span>
-                    </div>
-                  </div>
-                </div>
+                <PayoutInfo label="Ante" bet={ante} payout={antePayout} />
+                <PayoutInfo label="Blind" bet={blind} payout={blindPayout} />
+                <PayoutInfo label="Play" bet={play} payout={playPayout} />
               </div>
               {/* 役表示とあなたのハンド */}
               <div className="w-fit">
