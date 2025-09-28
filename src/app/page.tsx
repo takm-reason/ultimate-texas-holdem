@@ -54,7 +54,7 @@ export default function Home() {
         return (
           <button
             onClick={handleBet}
-            className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
           >
             ベット
           </button>
@@ -65,19 +65,19 @@ export default function Home() {
           <>
             <button
               onClick={handleCheck}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
             >
               チェック
             </button>
             <button
               onClick={() => handlePlay('4x')}
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
             >
               4xプレイ
             </button>
             <button
               onClick={() => handlePlay('3x')}
-              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
             >
               3xプレイ
             </button>
@@ -89,13 +89,13 @@ export default function Home() {
           <>
             <button
               onClick={handleCheck}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
             >
               チェック
             </button>
             <button
               onClick={() => handlePlay('2x')}
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
             >
               2xプレイ
             </button>
@@ -108,13 +108,13 @@ export default function Home() {
           <>
             <button
               onClick={handleFold}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
             >
               フォールド
             </button>
             <button
               onClick={() => handlePlay('1x')}
-              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
             >
               1xプレイ
             </button>
@@ -125,7 +125,7 @@ export default function Home() {
         return (
           <button
             onClick={resetGame}
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors text-base max-[400px]:text-sm px-6 max-[400px]:px-3"
           >
             次のゲーム
           </button>
@@ -179,14 +179,14 @@ export default function Home() {
     <main className="min-h-screen bg-green-800 p-4">
       <div className="max-w-4xl mx-auto">
         {/* ヘッダー */}
-        <div className="text-center mb-6">
+        <div className="text-center mb-4">
           <h1 className="text-3xl font-bold text-white mb-2">
             Ultimate Texas Hold&apos;em
           </h1>
         </div>
 
         {/* フェーズ表示 */}
-        <div className="flex justify-center mb-8 md:mb-12">
+        <div className="flex justify-center mb-4 md:mb-6">
           <div className="flex items-center gap-4 bg-gray-800 rounded-lg px-4 py-2 md:py-3 overflow-x-auto flex-nowrap scroll-snap-x mandatory">
             {phaseLabels.map((phase, index) => {
               const isActive = (index === 0 && gamePhase === 'bet') ||
@@ -278,7 +278,7 @@ export default function Home() {
         </div>
 
         {/* ゲームコントロール */}
-        <div className="text-center mt-8">
+        <div className="text-center mt-6">
           <div className="flex justify-center gap-4">
             {getPhaseButtons()}
           </div>
