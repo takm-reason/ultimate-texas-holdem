@@ -10,9 +10,11 @@ import PhaseBar from '../components/PhaseBar';
 import GameControls from '../components/GameControls';
 
 import { useGamePhase } from '../hooks/useGamePhase';
-import { getHandName, getBestHandName } from '../utils/handName';
+import { getBestHandName, compareHands } from '../utils/handName';
 
 export default function Home() {
+  // 勝敗結果
+  const [resultText, setResultText] = React.useState('勝敗');
   // チップ状態管理
   const INITIAL_CHIPS = 5000;
   const [chips, setChips] = React.useState(INITIAL_CHIPS);
@@ -70,20 +72,44 @@ export default function Home() {
     }
     if (['1x', '2x', '3x', '4x'].includes(multiplier)) {
       setGamePhase('showdown');
-      // ショーダウン時に配当を10に
-      setAntePayout(10);
-      setBlindPayout(10);
-      setPlayPayout(10);
       setChips((prev) => prev - playValue);
+      setPlay(playValue);
+      // 勝敗判定前に一時的に空にすることで前回の勝敗が一瞬表示される問題を防ぐ
+      setResultText('勝敗');
+      setTimeout(() => {
+        // 公開状態に関係なく全てのカードを使う
+        const player7 = [...playerHand, ...communityCards];
+        const dealer7 = [...dealerHand, ...communityCards];
+        // 7枚揃っていれば判定
+        if (player7.length === 7 && dealer7.length === 7) {
+          const result = compareHands(player7, dealer7);
+          if (result === 1) {
+            setResultText('勝ち');
+            setAntePayout(ante * 2);
+            setBlindPayout(0); // Blind配当は別ルール
+            setPlayPayout(playValue * 2);
+          } else {
+            setResultText('負け');
+            setAntePayout(0);
+            setBlindPayout(0);
+            setPlayPayout(0);
+          }
+        } else {
+          setResultText('勝敗判定不可（カード不足）');
+          setAntePayout(0);
+          setBlindPayout(0);
+          setPlayPayout(0);
+        }
+      }, 100);
     } else {
       nextPhase();
+      setPlay(playValue);
     }
-    setPlay(playValue);
   };
   const handleFold = () => {
     console.log('フォールド');
     setGamePhase('showdown');
-    // フォールド時は配当を0に
+    setResultText('フォールド');
     setAntePayout(0);
     setBlindPayout(0);
     setPlayPayout(0);
@@ -204,6 +230,12 @@ export default function Home() {
               </div>
               {/* 役表示とあなたのハンド */}
               <div className="w-fit">
+                {/* 勝敗表示エリア */}
+                <div className="my-2 text-center">
+                  <span className="text-base text-white font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">
+                    {gamePhase === 'showdown' ? resultText : '勝敗'}
+                  </span>
+                </div>
                 {/* 自分の役表示エリア */}
                 <div className="my-2 text-center">
                   {(() => {
