@@ -12,6 +12,8 @@ import { useGamePhase } from '../hooks/useGamePhase';
 
 export default function Home() {
   // チップ状態管理
+  const INITIAL_CHIPS = 5000;
+  const [chips, setChips] = React.useState(INITIAL_CHIPS);
   const [ante, setAnte] = React.useState(0);
   const [blind, setBlind] = React.useState(0);
   const [play, setPlay] = React.useState(0);
@@ -31,6 +33,8 @@ export default function Home() {
 
   // 次のゲームボタン用ラップ関数
   const handleResetGame = () => {
+    // 配当合計を加算
+    setChips((prev) => prev + antePayout + blindPayout + playPayout);
     setAnte(0);
     setBlind(0);
     setPlay(0);
@@ -45,6 +49,7 @@ export default function Home() {
     setGamePhase('preflop');
     setAnte(10);
     setBlind(10);
+    setChips((prev) => prev - 10 - 10);
   };
   const handleCheck = () => {
     nextPhase();
@@ -67,6 +72,7 @@ export default function Home() {
       setAntePayout(10);
       setBlindPayout(10);
       setPlayPayout(10);
+      setChips((prev) => prev - playValue);
     } else {
       nextPhase();
     }
@@ -75,10 +81,10 @@ export default function Home() {
   const handleFold = () => {
     console.log('フォールド');
     setGamePhase('showdown');
-    // ショーダウン時に配当を10に
-    setAntePayout(10);
-    setBlindPayout(10);
-    setPlayPayout(10);
+    // フォールド時は配当を0に
+    setAntePayout(0);
+    setBlindPayout(0);
+    setPlayPayout(0);
   };
 
   return (
@@ -103,7 +109,7 @@ export default function Home() {
             <div className="flex justify-center items-center mb-2">
               {/* 持ってるチップエリア */}
               <div className="flex flex-col items-end mr-6">
-                <Chips amount={5000} />
+                <Chips amount={chips} />
               </div>
               {/* ディーラーハンドエリア */}
               <div className="w-fit">
