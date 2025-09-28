@@ -74,19 +74,30 @@ export default function Home() {
       setGamePhase('showdown');
       setChips((prev) => prev - playValue);
       setPlay(playValue);
-      // 勝敗判定前に一時的に空にすることで前回の勝敗が一瞬表示される問題を防ぐ
       setResultText('勝敗');
       setTimeout(() => {
-        // 公開状態に関係なく全てのカードを使う
         const player7 = [...playerHand, ...communityCards];
         const dealer7 = [...dealerHand, ...communityCards];
-        // 7枚揃っていれば判定
         if (player7.length === 7 && dealer7.length === 7) {
           const result = compareHands(player7, dealer7);
           if (result === 1) {
             setResultText('勝ち');
             setAntePayout(ante * 2);
-            setBlindPayout(0); // Blind配当は別ルール
+            // Blind配当ロジック
+            const handName = getBestHandName(player7);
+            const blindTable: Record<string, number> = {
+              'ロイヤルフラッシュ': 501,
+              'ストレートフラッシュ': 51,
+              'フォーオブアカインド': 11,
+              'フルハウス': 4,
+              'フラッシュ': 3,
+              'ストレート': 2,
+              'スリーカード': 1,
+              'ツーペア': 1,
+              'ワンペア': 1,
+              'ハイカード': 1,
+            };
+            setBlindPayout(blind * (blindTable[handName] || 1));
             setPlayPayout(playValue * 2);
           } else {
             setResultText('負け');
@@ -160,9 +171,9 @@ export default function Home() {
                     const allRevealedDealerCards = [...revealedDealerCards, ...revealedCommunityCards];
                     let handName = '';
                     if (allRevealedDealerCards.length < 5) {
-                      handName = '役名をここに表示';
+                      handName = '役名';
                     } else {
-                      handName = getBestHandName(allRevealedDealerCards) || '役名をここに表示';
+                      handName = getBestHandName(allRevealedDealerCards) || '役名';
                     }
                     return (
                       <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">{handName}</span>
@@ -244,9 +255,9 @@ export default function Home() {
                     const allRevealedCards = [...revealedPlayerCards, ...revealedCommunityCards];
                     let handName = '';
                     if (allRevealedCards.length < 5) {
-                      handName = '役名をここに表示';
+                      handName = '役名';
                     } else {
-                      handName = getBestHandName(allRevealedCards) || '役名をここに表示';
+                      handName = getBestHandName(allRevealedCards) || '役名';
                     }
                     return (
                       <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">{handName}</span>
