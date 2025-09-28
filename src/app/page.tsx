@@ -1,68 +1,253 @@
+'use client';
+
+import { useState } from 'react';
 import Card from '../components/Card';
 import Chips from '../components/Chips';
 
+type GamePhase = 'bet' | 'preflop' | 'flop' | 'turn' | 'river' | 'showdown';
+
 export default function Home() {
+  const [gamePhase, setGamePhase] = useState<GamePhase>('bet');
+
+  const nextPhase = () => {
+    const phases: GamePhase[] = ['bet', 'preflop', 'flop', 'turn', 'river', 'showdown'];
+    const currentIndex = phases.indexOf(gamePhase);
+    if (currentIndex < phases.length - 1) {
+      setGamePhase(phases[currentIndex + 1]);
+    }
+  };
+
+  const resetGame = () => {
+    setGamePhase('bet');
+  };
+
+  const handleBet = () => {
+    // ベット処理
+    setGamePhase('preflop');
+  };
+
+  const handleCheck = () => {
+    // チェック処理
+    nextPhase();
+  };
+
+  const handlePlay = (multiplier: string) => {
+    // プレイ処理
+    console.log(`${multiplier} プレイを選択`);
+    if (multiplier === '1x') {
+      setGamePhase('showdown');
+    } else {
+      nextPhase();
+    }
+  };
+
+  const handleFold = () => {
+    // フォールド処理 - ショーダウンフェーズに移行してカードを表示
+    console.log('フォールド');
+    setGamePhase('showdown');
+  };
+
+  // フェーズに応じたボタンを取得する関数
+  const getPhaseButtons = () => {
+    switch (gamePhase) {
+      case 'bet':
+        return (
+          <button
+            onClick={handleBet}
+            className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+          >
+            ベット
+          </button>
+        );
+
+      case 'preflop':
+        return (
+          <>
+            <button
+              onClick={handleCheck}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              チェック
+            </button>
+            <button
+              onClick={() => handlePlay('4x')}
+              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              4xプレイ
+            </button>
+            <button
+              onClick={() => handlePlay('3x')}
+              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              3xプレイ
+            </button>
+          </>
+        );
+
+      case 'flop':
+        return (
+          <>
+            <button
+              onClick={handleCheck}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              チェック
+            </button>
+            <button
+              onClick={() => handlePlay('2x')}
+              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              2xプレイ
+            </button>
+          </>
+        );
+
+      case 'turn':
+      case 'river':
+        return (
+          <>
+            <button
+              onClick={handleFold}
+              className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              フォールド
+            </button>
+            <button
+              onClick={() => handlePlay('1x')}
+              className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              1xプレイ
+            </button>
+          </>
+        );
+
+      case 'showdown':
+        return (
+          <button
+            onClick={resetGame}
+            className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+          >
+            次のゲーム
+          </button>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  // サンプルデータ
+  const dealerHand = [
+    { suit: 'hearts' as const, value: 'A', revealed: gamePhase === 'showdown' },
+    { suit: 'spades' as const, value: 'K', revealed: gamePhase === 'showdown' }
+  ];
+
+  const communityCards = [
+    { suit: 'diamonds' as const, value: '10', revealed: gamePhase !== 'bet' && gamePhase !== 'preflop' },
+    { suit: 'clubs' as const, value: 'J', revealed: gamePhase !== 'bet' && gamePhase !== 'preflop' },
+    { suit: 'hearts' as const, value: 'Q', revealed: gamePhase !== 'bet' && gamePhase !== 'preflop' },
+    { suit: 'spades' as const, value: 'A', revealed: gamePhase === 'turn' || gamePhase === 'river' || gamePhase === 'showdown' },
+    { suit: 'diamonds' as const, value: 'K', revealed: gamePhase === 'turn' || gamePhase === 'river' || gamePhase === 'showdown' }
+  ];
+
+  const playerHand = [
+    { suit: 'hearts' as const, value: '9', revealed: true },
+    { suit: 'clubs' as const, value: '9', revealed: true }
+  ];
+
   return (
-    <main className="min-h-screen bg-green-800 p-8">
-      <div className="max-w-6xl mx-auto">
+    <main className="min-h-screen bg-green-800 p-4">
+      <div className="max-w-4xl mx-auto">
         {/* ヘッダー */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-4">
+        <div className="text-center mb-6">
+          <h1 className="text-3xl font-bold text-white mb-2">
             Ultimate Texas Hold&apos;em
           </h1>
         </div>
 
-        {/* チップ表示エリア */}
-        <div className="flex justify-center mb-12">
-          <Chips amount={5000} />
+        {/* フェーズ表示 */}
+        <div className="flex justify-center mb-6">
+          <div className="flex items-center gap-4 bg-gray-800 rounded-lg px-6 py-3">
+            {['ベット', 'プリフロップ', 'フロップ', 'ターン&リバー', 'ショーダウン'].map((phase, index) => {
+              const isActive = (index === 0 && gamePhase === 'bet') ||
+                (index === 1 && gamePhase === 'preflop') ||
+                (index === 2 && gamePhase === 'flop') ||
+                (index === 3 && (gamePhase === 'turn' || gamePhase === 'river')) ||
+                (index === 4 && gamePhase === 'showdown');
+
+              return (
+                <div key={phase} className="flex items-center">
+                  {index > 0 && <div className="w-8 h-0.5 bg-gray-500 mr-4"></div>}
+                  <div className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${isActive
+                    ? 'bg-yellow-500 text-black'
+                    : 'bg-gray-600 text-gray-300'
+                    }`}>
+                    {phase}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* カード表示エリア */}
-        <div className="bg-green-700 rounded-xl p-8 shadow-2xl">
-          <h2 className="text-2xl font-bold text-white mb-6 text-center">
-            プレイヤーの手札
-          </h2>
+        {/* ゲームエリア */}
+        <div className="bg-green-700 rounded-xl p-6 shadow-2xl flex justify-center">
+          {/* ゲーム内容コンテナ - 横幅を最小限に抑制してセンタリング */}
+          <div className="space-y-8">
 
-          {/* サンプルカード */}
-          <div className="flex justify-center gap-4 mb-8">
-            <Card suit="hearts" value="A" />
-            <Card suit="spades" value="K" />
-            <Card suit="diamonds" value="Q" />
-            <Card suit="clubs" value="J" />
-            <Card isBack={true} />
-          </div>
+            {/* ディーラーハンドとチップ */}
+            <div className="relative text-right flex justify-end">
+              {/* チップ表示エリア（左側・上寄せ） */}
+              <div className="absolute left-0 top-0">
+                <Chips amount={5000} />
+              </div>
 
-          {/* カードの種類デモ */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="text-center">
-              <h3 className="text-white font-semibold mb-2">ハート</h3>
-              <div className="flex justify-center gap-2">
-                <Card suit="hearts" value="A" />
-                <Card suit="hearts" value="10" />
+              <div className="w-fit">
+                <h2 className="text-base font-semibold text-white mb-4">ディーラーハンド</h2>
+                <div className="flex justify-center gap-3">
+                  {dealerHand.map((card, index) => (
+                    <Card
+                      key={index}
+                      suit={card.revealed ? card.suit : undefined}
+                      value={card.revealed ? card.value : undefined}
+                      isBack={!card.revealed}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="text-center">
-              <h3 className="text-white font-semibold mb-2">ダイヤ</h3>
-              <div className="flex justify-center gap-2">
-                <Card suit="diamonds" value="K" />
-                <Card suit="diamonds" value="9" />
+            {/* コミュニティカード */}
+            <div className="text-center flex justify-center">
+              <div className="w-fit">
+                <h2 className="text-base font-semibold text-white mb-4">コミュニティカード</h2>
+                <div className="flex justify-center gap-2">
+                  {communityCards.map((card, index) => (
+                    <Card
+                      key={index}
+                      suit={card.revealed ? card.suit : undefined}
+                      value={card.revealed ? card.value : undefined}
+                      isBack={!card.revealed}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="text-center">
-              <h3 className="text-white font-semibold mb-2">クラブ</h3>
-              <div className="flex justify-center gap-2">
-                <Card suit="clubs" value="Q" />
-                <Card suit="clubs" value="8" />
-              </div>
-            </div>
-
-            <div className="text-center">
-              <h3 className="text-white font-semibold mb-2">スペード</h3>
-              <div className="flex justify-center gap-2">
-                <Card suit="spades" value="J" />
-                <Card suit="spades" value="7" />
+            {/* プレイヤーハンド */}
+            <div className="text-center flex justify-center">
+              <div className="w-fit">
+                <h2 className="text-base font-semibold text-white mb-4">あなたのハンド</h2>
+                <div className="flex justify-center gap-3">
+                  {playerHand.map((card, index) => (
+                    <Card
+                      key={index}
+                      suit={card.suit}
+                      value={card.value}
+                      isBack={false}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -71,15 +256,7 @@ export default function Home() {
         {/* ゲームコントロール */}
         <div className="text-center mt-8">
           <div className="flex justify-center gap-4">
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
-              新しいゲーム
-            </button>
-            <button className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
-              カードを配る
-            </button>
-            <button className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
-              ベット
-            </button>
+            {getPhaseButtons()}
           </div>
         </div>
       </div>
