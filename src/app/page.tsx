@@ -107,7 +107,19 @@ export default function Home() {
   const handleFold = () => {
     console.log('フォールド');
     setGamePhase('showdown');
-    setResultText('フォールド');
+    // 勝敗判定
+    const player7 = [...playerHand, ...communityCards];
+    const dealer7 = [...dealerHand, ...communityCards];
+    let foldResult = 'フォールド';
+    if (player7.length === 7 && dealer7.length === 7) {
+      const result = compareHands(player7, dealer7);
+      if (result === 1) {
+        foldResult = 'フォールド（勝ち）';
+      } else {
+        foldResult = 'フォールド（負け）';
+      }
+    }
+    setResultText(foldResult);
     setAntePayout(0);
     setBlindPayout(0);
     setPlayPayout(0);
@@ -197,7 +209,7 @@ export default function Home() {
               <div className="w-fit">
                 {/* 勝敗表示エリア */}
                 <div className="my-2 text-center">
-                  <span className="text-base text-white font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">
+                  <span className="text-sm text-white font-bold bg-green-900 rounded px-1 py-0.5 shadow max-w-[160px] whitespace-normal break-words block mx-auto">
                     {gamePhase === 'showdown' ? resultText : '勝敗'}
                   </span>
                 </div>
