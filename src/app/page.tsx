@@ -113,7 +113,7 @@ export default function Home() {
               </div>
               {/* ディーラーハンドエリア */}
               <div className="w-fit">
-                <h2 className="text-base font-semibold text-white mb-2">ディーラーハンド</h2>
+                <h2 className="text-base font-semibold text-white mb-2 text-center">ディーラーハンド</h2>
                 <div className="flex justify-center gap-3">
                   {dealerHand.map((card, index) => (
                     <Card
@@ -123,6 +123,10 @@ export default function Home() {
                       isBack={!card.revealed}
                     />
                   ))}
+                </div>
+                {/* ディーラー役表示エリア */}
+                <div className="my-2 text-center">
+                  <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">役名をここに表示</span>
                 </div>
               </div>
             </div>
@@ -147,45 +151,49 @@ export default function Home() {
               {/* チップ表示エリア（数字のみ） */}
               <div className="flex flex-col items-end mr-6">
                 <div className="mb-4 flex flex-col items-end">
-                  <div className="flex flex-col rounded-md px-3 py-2 bg-green-900 shadow items-start w-40 min-w-[160px]">
+                  <div className="flex flex-col rounded-md px-3 py-1 bg-green-900 shadow items-start w-40 min-w-[160px]">
                     <div className="flex items-center justify-start w-full">
                       <span className="text-white font-semibold mr-2">Ante</span>
-                      <span className="text-white text-xl font-bold ml-auto">{ante}</span>
+                      <span className="text-white text-lg font-bold ml-auto">{ante}</span>
                     </div>
                     <div className="flex items-center mt-1 w-full">
                       <span className="text-yellow-400 font-semibold mr-2">配当</span>
-                      <span className="text-yellow-400 text-lg font-bold ml-auto">{antePayout}</span>
+                      <span className="text-yellow-400 text-base font-bold ml-auto">{antePayout}</span>
                     </div>
                   </div>
                 </div>
                 <div className="mb-4 flex flex-col items-end">
-                  <div className="flex flex-col rounded-md px-3 py-2 bg-green-900 shadow items-start w-40 min-w-[160px]">
+                  <div className="flex flex-col rounded-md px-3 py-1 bg-green-900 shadow items-start w-40 min-w-[160px]">
                     <div className="flex items-center justify-start w-full">
                       <span className="text-white font-semibold mr-2">Blind</span>
-                      <span className="text-white text-xl font-bold ml-auto">{blind}</span>
+                      <span className="text-white text-lg font-bold ml-auto">{blind}</span>
                     </div>
                     <div className="flex items-center mt-1 w-full">
                       <span className="text-yellow-400 font-semibold mr-2">配当</span>
-                      <span className="text-yellow-400 text-lg font-bold ml-auto">{blindPayout}</span>
+                      <span className="text-yellow-400 text-base font-bold ml-auto">{blindPayout}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex flex-col items-end">
-                  <div className="flex flex-col rounded-md px-3 py-2 bg-green-900 shadow items-start w-40 min-w-[160px]">
+                  <div className="flex flex-col rounded-md px-3 py-1 bg-green-900 shadow items-start w-40 min-w-[160px]">
                     <div className="flex items-center justify-start w-full">
                       <span className="text-white font-semibold mr-2">Play</span>
-                      <span className="text-white text-xl font-bold ml-auto">{play}</span>
+                      <span className="text-white text-lg font-bold ml-auto">{play}</span>
                     </div>
                     <div className="flex items-center mt-1 w-full">
                       <span className="text-yellow-400 font-semibold mr-2">配当</span>
-                      <span className="text-yellow-400 text-lg font-bold ml-auto">{playPayout}</span>
+                      <span className="text-yellow-400 text-base font-bold ml-auto">{playPayout}</span>
                     </div>
                   </div>
                 </div>
               </div>
-              {/* あなたのハンド */}
+              {/* 役表示とあなたのハンド */}
               <div className="w-fit">
-                <h2 className="text-base font-semibold text-white mb-2">あなたのハンド</h2>
+                {/* 自分の役表示エリア */}
+                <div className="my-2 text-center">
+                  <span className="text-sm text-yellow-300 font-bold bg-green-900 rounded px-2 py-1 shadow max-w-[160px] whitespace-normal break-words block mx-auto">役名をここに表示</span>
+                </div>
+                <h2 className="text-base font-semibold text-white mb-2 text-center">あなたのハンド</h2>
                 <div className="flex justify-center gap-3">
                   {playerHand.map((card, index) => (
                     <Card
