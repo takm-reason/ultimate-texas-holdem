@@ -54,6 +54,62 @@ export function getBestHand(cards: CardType[]): BestHandResult {
 
 // 役構成カードの強さ比較（役ごとに一番強いカードで比較）
 function compareCardStrength(a: CardType[], b: CardType[]): number {
+    // 役ごとに比較方法を分岐
+    const getValueCount = (cards: CardType[]) => {
+        const valueCount: Record<string, number> = {};
+        for (const card of cards) {
+            valueCount[card.value] = (valueCount[card.value] || 0) + 1;
+        }
+        return valueCount;
+    };
+    const aCount = getValueCount(a);
+    const bCount = getValueCount(b);
+    // ペア・スリーカード・フォーオブアカインド・ツーペア
+    const getGroupValues = (countObj: Record<string, number>, n: number) =>
+        Object.entries(countObj)
+            .filter(([, cnt]) => cnt === n)
+            .map(([val]) => val)
+            .sort((v1, v2) => cardOrder.indexOf(v2) - cardOrder.indexOf(v1));
+    // ワンペア
+    const aPair = getGroupValues(aCount, 2);
+    const bPair = getGroupValues(bCount, 2);
+    // スリーカード
+    const aThree = getGroupValues(aCount, 3);
+    const bThree = getGroupValues(bCount, 3);
+    // フォーオブアカインド
+    const aFour = getGroupValues(aCount, 4);
+    const bFour = getGroupValues(bCount, 4);
+    // ツーペア
+    const aTwoPair = aPair.length === 2 ? aPair : [];
+    const bTwoPair = bPair.length === 2 ? bPair : [];
+    // 役判定
+    if (aFour.length && bFour.length) {
+        // フォーオブアカインド
+        if (cardOrder.indexOf(aFour[0]) > cardOrder.indexOf(bFour[0])) return 1;
+        if (cardOrder.indexOf(aFour[0]) < cardOrder.indexOf(bFour[0])) return -1;
+    } else if (aThree.length && bThree.length && aPair.length && bPair.length) {
+        // フルハウス
+        if (cardOrder.indexOf(aThree[0]) > cardOrder.indexOf(bThree[0])) return 1;
+        if (cardOrder.indexOf(aThree[0]) < cardOrder.indexOf(bThree[0])) return -1;
+        // フルハウスのペア比較
+        if (cardOrder.indexOf(aPair[0]) > cardOrder.indexOf(bPair[0])) return 1;
+        if (cardOrder.indexOf(aPair[0]) < cardOrder.indexOf(bPair[0])) return -1;
+    } else if (aThree.length && bThree.length) {
+        // スリーカード
+        if (cardOrder.indexOf(aThree[0]) > cardOrder.indexOf(bThree[0])) return 1;
+        if (cardOrder.indexOf(aThree[0]) < cardOrder.indexOf(bThree[0])) return -1;
+    } else if (aTwoPair.length && bTwoPair.length) {
+        // ツーペア
+        for (let i = 0; i < 2; i++) {
+            if (cardOrder.indexOf(aTwoPair[i]) > cardOrder.indexOf(bTwoPair[i])) return 1;
+            if (cardOrder.indexOf(aTwoPair[i]) < cardOrder.indexOf(bTwoPair[i])) return -1;
+        }
+    } else if (aPair.length && bPair.length) {
+        // ワンペア
+        if (cardOrder.indexOf(aPair[0]) > cardOrder.indexOf(bPair[0])) return 1;
+        if (cardOrder.indexOf(aPair[0]) < cardOrder.indexOf(bPair[0])) return -1;
+    }
+    // それ以外（ストレート・フラッシュ・ハイカード等）は強い順で比較
     const aSorted = [...a].sort((x, y) => cardOrder.indexOf(y.value) - cardOrder.indexOf(x.value));
     const bSorted = [...b].sort((x, y) => cardOrder.indexOf(y.value) - cardOrder.indexOf(x.value));
     for (let i = 0; i < 5; i++) {
