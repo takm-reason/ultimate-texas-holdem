@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Card from '../components/Card';
 import Chips from '../components/Chips';
 
@@ -155,6 +155,26 @@ export default function Home() {
     { suit: 'clubs' as const, value: '9', revealed: true }
   ];
 
+  // フェーズラベルとref配列
+  const phaseLabels = ['ベット', 'プリフロップ', 'フロップ', 'ターン&リバー', 'ショーダウン'];
+  const phaseRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // gamePhase変更時に該当フェーズを中央にスクロール
+  useEffect(() => {
+    const idx = (() => {
+      switch (gamePhase) {
+        case 'bet': return 0;
+        case 'preflop': return 1;
+        case 'flop': return 2;
+        case 'turn':
+        case 'river': return 3;
+        case 'showdown': return 4;
+        default: return 0;
+      }
+    })();
+    phaseRefs.current[idx]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
+  }, [gamePhase]);
+
   return (
     <main className="min-h-screen bg-green-800 p-4">
       <div className="max-w-4xl mx-auto">
@@ -166,9 +186,9 @@ export default function Home() {
         </div>
 
         {/* フェーズ表示 */}
-        <div className="flex justify-center mb-6">
-          <div className="flex items-center gap-4 bg-gray-800 rounded-lg px-6 py-3">
-            {['ベット', 'プリフロップ', 'フロップ', 'ターン&リバー', 'ショーダウン'].map((phase, index) => {
+        <div className="flex justify-center mb-8 md:mb-12">
+          <div className="flex items-center gap-4 bg-gray-800 rounded-lg px-4 py-2 md:py-3 overflow-x-auto flex-nowrap scroll-snap-x mandatory">
+            {phaseLabels.map((phase, index) => {
               const isActive = (index === 0 && gamePhase === 'bet') ||
                 (index === 1 && gamePhase === 'preflop') ||
                 (index === 2 && gamePhase === 'flop') ||
@@ -176,9 +196,13 @@ export default function Home() {
                 (index === 4 && gamePhase === 'showdown');
 
               return (
-                <div key={phase} className="flex items-center">
-                  {index > 0 && <div className="w-8 h-0.5 bg-gray-500 mr-4"></div>}
-                  <div className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${isActive
+                <div
+                  key={phase}
+                  ref={el => { phaseRefs.current[index] = el; }}
+                  className="flex-1 flex items-center flex-shrink-0 snap-center"
+                >
+                  {/* 区切り線を削除 */}
+                  <div className={`px-3 py-1 rounded-md text-sm font-medium transition-colors overflow-hidden whitespace-nowrap text-ellipsis ${isActive
                     ? 'bg-yellow-500 text-black'
                     : 'bg-gray-600 text-gray-300'
                     }`}>
