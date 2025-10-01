@@ -39,9 +39,9 @@ export default function PhaseBar({ gamePhase }: PhaseBarProps) {
                         ref={el => { phaseRefs.current[index] = el; }}
                         className="flex-1 flex items-center flex-shrink-0 snap-center"
                     >
-                        <div className={`px-3 py-1 rounded-md text-sm font-medium transition-colors overflow-hidden whitespace-nowrap text-ellipsis ${isActive
-                            ? 'bg-yellow-500 text-black'
-                            : 'bg-gray-600 text-gray-300'
+                        <div className={`text-sm font-bold transition-colors overflow-hidden whitespace-nowrap text-ellipsis ${isActive
+                            ? 'text-yellow-400'
+                            : 'text-gray-400'
                             }`}>
                             {phase}
                         </div>
